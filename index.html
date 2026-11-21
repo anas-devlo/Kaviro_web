@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaviro Market</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- إضافات صغيرة مش موجودة في styles.css (إخفاء الأقسام ورسائل الأخطاء) -->
+  <style>
+    [hidden] { display: none !important; }
+    .field-error { color: #c62828; font-size: 11px; line-height: 1.5; }
+    .account-form input.invalid, .account-form textarea.invalid { border-color: #d93025; }
+    .account-form textarea { width: 100%; min-height: 110px; border: 1px solid #d5e0f2; border-radius: 7px; padding: 10px 12px; outline: 0; color: var(--navy); font: inherit; font-size: 12px; resize: vertical; }
+    .account-form textarea:focus { border-color: #3a7bea; box-shadow: 0 0 0 3px #145be015; }
+    .form-notice.error { background: #fdecea; color: #b3261e; }
+    .form-notice.success { background: #e8f6ee; color: #1b6b3a; }
+    .submit-button:disabled { opacity: .6; cursor: not-allowed; }
+    .info-card { margin: 0 auto; width: min(100%, 720px); }
+    .info-card p { color: #536783; font-size: 14px; line-height: 2; text-align: center; }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#home" data-go="home"><span class="brand-mark">🧺</span>Kaviro Market</a>
+  <nav class="main-nav" aria-label="القائمة الرئيسية">
+    <button class="nav-link" type="button" data-go="home">الرئيسية</button>
+    <button class="nav-link" type="button" data-go="products">المنتجات</button>
+    <button class="nav-link" type="button" data-go="offers">العروض</button>
+    <button class="nav-link" type="button" data-go="about">من نحن</button>
+    <button class="nav-link" type="button" data-go="contact">تواصل معنا</button>
+  </nav>
+  <button class="settings-button" type="button" title="الإعدادات" aria-label="الإعدادات">⚙</button>
+  <button class="header-auth" id="authButton" type="button">دخول / حساب جديد</button>
+</header>
+
+<main>
+
+  <!-- الرئيسية -->
+  <div data-view="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Kaviro Market</span>
+        <h1>تسوّق بذكاء، وعِش تجربة أفضل</h1>
+        <p>كل ما تحتاجه في مكان واحد. منتجات مميزة، أسعار تنافسية، وتجربة شراء سهلة وآمنة.</p>
+        <button class="primary-button hero-button" type="button" data-go="products"><span>تسوّق الآن</span><span aria-hidden="true">←</span></button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="hero-circle circle-one"></span>
+        <span class="hero-circle circle-two"></span>
+        <div class="shopping-bag"><span>MARKET</span></div>
+        <span class="hero-spark spark-one">✦</span>
+        <span class="hero-spark spark-two">✦</span>
+        <div class="hero-tag">🚚 شحن سريع</div>
+      </div>
+    </section>
+
+    <section class="section-wrap category-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">الأقسام</span>
+          <h2>تسوّق حسب القسم</h2>
+        </div>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+    </section>
+
+    <div class="section-wrap">
+      <section class="offers-section">
+        <div class="offer-copy">
+          <span class="eyebrow">عروض اليوم</span>
+          <h2>عروض يومية<br>لا تنتهي</h2>
+          <p>خصومات وعروض حصرية على كل اللي تحتاجه، وهدايا ومفاجآت رائعة.</p>
+          <button class="light-button" type="button" data-go="offers">شاهد العروض</button>
+        </div>
+        <div class="offer-art" aria-hidden="true">
+          <span class="offer-spark">✦</span>
+          <div class="discount-burst">%</div>
+          <div class="gift-box"><span>🎀</span></div>
+          <div class="sale-tag">%</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- المنتجات -->
+  <div data-view="products" hidden>
+    <section class="section-wrap products-section">
+      <div class="products-banner">
+        <span class="eyebrow">المنتجات</span>
+        <h2>ابحث عن احتياجاتك</h2>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="searchInput" type="text" maxlength="50" autocomplete="off" placeholder="ابحث عن منتج..." aria-label="بحث">
+          <button class="clear-search" id="clearSearch" type="button" aria-label="مسح البحث" hidden>×</button>
+        </div>
+      </div>
+      <div class="products-heading">
+        <div>
+          <h2 id="productsTitle">كل المنتجات</h2>
+          <p id="productsCount"></p>
+        </div>
+        <button class="text-button" id="clearFilter" type="button" hidden>عرض الكل</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>مفيش منتجات مطابقة للبحث</div>
+    </section>
+  </div>
+
+  <!-- العروض -->
+  <div data-view="offers" hidden>
+    <div class="section-wrap">
+      <section class="offers-section" style="margin-top:40px">
+        <div class="offer-copy">
+          <span class="eyebrow">عروض يومية</span>
+          <h2>عروض يومية<br>لا تنتهي</h2>
+          <p>خصومات وعروض حصرية على كل اللي تحتاجه، هدايا ومفاجآت رائعة.</p>
+        </div>
+        <div class="offer-art" aria-hidden="true">
+          <span class="offer-spark">✦</span>
+          <div class="discount-burst">%</div>
+          <div class="gift-box"><span>🎀</span></div>
+          <div class="sale-tag">%</div>
+        </div>
+      </section>
+    </div>
+    <section class="section-wrap products-section" style="padding-top:40px">
+      <div class="products-heading"><div><h2>منتجات عليها خصم</h2></div></div>
+      <div class="product-grid" id="offersGrid"></div>
+    </section>
+  </div>
+
+  <!-- من نحن -->
+  <div data-view="about" hidden>
+    <section class="section-wrap products-section">
+      <div class="account-card info-card">
+        <div class="account-heading">
+          <span class="eyebrow">Kaviro Market</span>
+          <h2>من نحن</h2>
+        </div>
+        <p>Kaviro Market متجر إلكتروني بيجمع لك كل اللي تحتاجه في مكان واحد: منتجات بجودة عالية، أسعار مميزة، وعروض يومية. هدفنا تجربة شراء سهلة وآمنة، مع مصداقية في التعامل وتواصل دائم معاك.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- تواصل معنا -->
+  <div data-view="contact" hidden>
+    <section class="account-page">
+      <aside class="account-promo">
+        <span class="promo-mark">✦</span>
+        <h1>تواصل معنا</h1>
+        <p>عندك سؤال أو اقتراح؟ ابعتلنا وهنرد عليك في أقرب وقت.</p>
+      </aside>
+      <div class="account-card">
+        <div class="account-heading">
+          <h2>ابعتلنا رسالة</h2>
+          <p>املأ البيانات التالية</p>
+        </div>
+        <form class="account-form" id="contactForm" novalidate>
+          <label>الاسم بالكامل
+            <input name="name" data-rule="name" type="text" maxlength="50" autocomplete="name" placeholder="أدخل الاسم بالكامل">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <label>البريد الإلكتروني
+            <input name="email" data-rule="email" type="text" inputmode="email" maxlength="100" autocomplete="email" placeholder="أدخل البريد الإلكتروني">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <label>الرسالة
+            <textarea name="message" data-rule="message" maxlength="500" placeholder="اكتب رسالتك هنا"></textarea>
+            <span class="field-error" role="alert"></span>
+          </label>
+          <button class="primary-button submit-button" type="submit">إرسال</button>
+        </form>
+        <p class="form-notice" id="contactNotice" hidden></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- تسجيل الدخول -->
+  <div data-view="login" hidden>
+    <section class="account-page">
+      <aside class="account-promo">
+        <span class="promo-mark">✦</span>
+        <h1>مرحباً بعودتك!</h1>
+        <p>سجّل دخولك وتابع أحدث العروض واستمتع بتجربة تسوّق أسهل.</p>
+        <div class="promo-shapes" aria-hidden="true"><span>٪</span><span>★</span><span>＋</span></div>
+      </aside>
+      <div class="account-card">
+        <div class="account-heading">
+          <h2>تسجيل الدخول</h2>
+          <p>أهلاً بك مرة أخرى في Kaviro Market</p>
+        </div>
+        <form class="account-form" id="loginForm" novalidate>
+          <label>البريد الإلكتروني أو رقم الهاتف
+            <input name="identifier" data-rule="identifier" type="text" maxlength="100" autocomplete="username" placeholder="أدخل البريد الإلكتروني أو رقم الهاتف">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <label>كلمة المرور
+            <input name="password" data-rule="loginPassword" type="password" maxlength="64" autocomplete="current-password" placeholder="أدخل كلمة المرور">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <button class="forgot-button" id="forgotButton" type="button">نسيت كلمة المرور؟</button>
+          <button class="primary-button submit-button" id="loginSubmit" type="submit">تسجيل الدخول</button>
+        </form>
+        <p class="form-notice" id="loginNotice" hidden></p>
+        <div class="social-divider">أو سجّل الدخول باستخدام</div>
+        <div class="social-buttons">
+          <button type="button" data-social>Google</button>
+          <button type="button" data-social>Facebook</button>
+          <button type="button" data-social>Apple</button>
+        </div>
+        <p class="switch-account">ليس لديك حساب؟ <button type="button" data-go="register">أنشئ حساباً جديداً</button></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- إنشاء حساب -->
+  <div data-view="register" hidden>
+    <section class="account-page">
+      <aside class="account-promo">
+        <span class="promo-mark">✦</span>
+        <h1>ابدأ رحلتك معنا</h1>
+        <p>أنشئ حسابك واكتشف عروضاً ومنتجات تناسب احتياجاتك.</p>
+        <div class="promo-shapes" aria-hidden="true"><span>🎁</span><span>★</span></div>
+      </aside>
+      <div class="account-card">
+        <div class="account-heading">
+          <h2>إنشاء حساب جديد</h2>
+          <p>املأ البيانات التالية للبدء</p>
+        </div>
+        <form class="account-form" id="registerForm" novalidate>
+          <label>الاسم بالكامل
+            <input name="name" data-rule="name" type="text" maxlength="50" autocomplete="name" placeholder="أدخل الاسم بالكامل">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <label>البريد الإلكتروني
+            <input name="email" data-rule="email" data-optional="true" type="text" inputmode="email" maxlength="100" autocomplete="email" placeholder="أدخل البريد الإلكتروني">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <label>رقم الهاتف
+            <input name="phone" data-rule="phone" data-optional="true" type="text" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="أدخل رقم الهاتف">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <label>كلمة المرور
+            <input name="password" data-rule="password" type="password" maxlength="64" autocomplete="new-password" placeholder="أدخل كلمة المرور">
+            <span class="field-error" role="alert"></span>
+          </label>
+          <button class="primary-button submit-button" id="registerSubmit" type="submit">إنشاء الحساب</button>
+        </form>
+        <p class="form-notice" id="registerNotice" hidden></p>
+        <p class="switch-account">لديك حساب بالفعل؟ <button type="button" data-go="login">تسجيل الدخول</button></p>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <a class="brand footer-brand" href="#home" data-go="home"><span class="brand-mark">🧺</span>Kaviro Market</a>
+  <p>دفع آمن • شحن سريع • دعم فني على مدار الساعة</p>
+  <p>© 2026 Kaviro Market</p>
+</footer>
+
+<noscript>الموقع محتاج JavaScript عشان يشتغل.</noscript>
+</body>
+</html>
